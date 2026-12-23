@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODEJDA — do‘kon demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0d0f;color:#f4f2ed;font:15px/1.45 Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.app{max-width:520px;min-height:100vh;margin:auto;background:#111214;box-shadow:0 0 55px #000;padding-bottom:80px}header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#111214ed;border-bottom:1px solid #292a2c}.brand{letter-spacing:.38em;font:18px Georgia,serif}.icon{background:none;border:0;color:inherit;font-size:20px}.content{padding:20px}
+.hero{height:340px;border-radius:16px;position:relative;background:linear-gradient(0deg,#080808e8,transparent 75%),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80') center/cover #373330}.heroText{position:absolute;bottom:24px;left:22px;right:22px}.eyebrow{font-size:10px;color:#c7b9a6;letter-spacing:.22em;text-transform:uppercase}.hero h1{font:32px/1.05 Georgia,serif;margin:8px 0}.hero p{color:#e0d9cc;font-size:13px}.pill,.primary{border:0;border-radius:999px;background:#eeeae3;color:#111;padding:11px 18px;font-weight:bold}.promo{background:#e9e5dc;color:#191817;padding:12px 15px;border-radius:12px;margin:14px 0 26px;font-size:12px}.sectionHead{display:flex;justify-content:space-between;align-items:end;margin:24px 0 14px}.sectionHead h2{font:24px Georgia,serif;margin:2px 0}.muted{color:#999;font-size:12px}
+.chips{display:flex;gap:8px;overflow:auto}.chip,.add{background:#252628;color:#eee;border:1px solid #444;border-radius:10px;padding:9px}.chip.active{background:#eee;color:#111}.search{width:100%;padding:12px;margin:12px 0;background:#222;color:white;border:1px solid #444;border-radius:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 10px}.photo{height:225px;position:relative;border-radius:12px;overflow:hidden;background:#292827}.photo img{width:100%;height:100%;object-fit:cover}.heart{position:absolute;right:8px;top:8px;border:0;border-radius:50%;width:34px;height:34px;background:#111b;color:white;font-size:20px}.card h3{font-size:13px;margin:8px 0 2px}.price{font-weight:bold}.add{width:100%;margin-top:8px}.empty{text-align:center;color:#aaa;padding:60px 15px}
+nav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);display:grid;grid-template-columns:repeat(4,1fr);background:#171819;border-top:1px solid #333;padding:10px 4px 14px}nav button{background:none;border:0;color:#888;font-size:11px}nav span{display:block;font-size:19px}nav button.active{color:white}.cartRow{display:flex;gap:12px;background:#1c1d1f;border-radius:12px;padding:10px;margin:10px 0}.cartRow img{width:75px;height:90px;object-fit:cover;border-radius:8px}.grow{flex:1}.qty button{background:#333;color:white;border:0;border-radius:6px;padding:4px 10px}.total,.bar{display:flex;justify-content:space-between}.total{border-top:1px solid #333;padding:18px 0;font-size:18px}.primary{width:100%}.link{background:none;border:0;color:#ddd;text-decoration:underline}
+.overlay{position:fixed;inset:0;background:#000a;z-index:10;display:none;align-items:end;justify-content:center}.overlay.open{display:flex}.sheet{background:#202123;border-radius:20px 20px 0 0;padding:20px;width:min(100%,520px);max-height:85vh;overflow:auto}.sheet img{width:100%;height:290px;object-fit:cover;border-radius:12px}.sizes{display:flex;gap:8px;margin:15px 0}.sizes button{background:#333;color:white;border:1px solid #555;border-radius:8px;padding:10px 15px}.sizes button.active{background:#eee;color:#111}
+</style>
+</head>
+<body>
+<main class="app">
+<header><button class="icon" onclick="show('home')" aria-label="Bosh sahifa">☰</button><div class="brand">ODEJDA</div><button class="icon" onclick="show('catalog')" aria-label="Qidirish">⌕</button></header>
+<div id="view" class="content"></div>
+<nav id="nav"></nav>
+</main>
+<div id="modal" class="overlay"><div id="sheet" class="sheet"></div></div>
+<script>
+const P=[['Klassik ko‘ylak',289000,'Ko‘ylak','photo-1496747611176-843222e1e57c'],['Kundalik blazer',399000,'Ustki kiyim','photo-1539109136881-3be0616acf4b'],['Jinsi shim',249000,'Shim','photo-1541099649105-f69ad21f3246'],['Yengil ko‘ylak',319000,'Ko‘ylak','photo-1515886657613-9f3515b0c78f']];
+const C=['Barchasi','Ko‘ylak','Ustki kiyim','Shim'];
+let page='home',category=0,selected=0,size='M',fav=[],bag=[];
+try{fav=JSON.parse(localStorage.getItem('odejda-fav')||'[]');bag=JSON.parse(localStorage.getItem('odejda-bag')||'[]')}catch(e){}
+const E=id=>document.getElementById(id), M=n=>n.toLocaleString('uz-UZ')+' so‘m', I=i=>'https://images.unsplash.com/'+P[i][3]+'?auto=format&fit=crop&w=500&q=80';
+function save(){try{localStorage.setItem('odejda-fav',JSON.stringify(fav));localStorage.setItem('odejda-bag',JSON.stringify(bag))}catch(e){}}
+function show(p){page=p;render();window.scrollTo(0,0)}
+function cards(a){return `<div class="grid">${a.map(i=>`<article class="card"><div class="photo"><img src="${I(i)}" alt="${P[i][0]}" onclick="detail(${i})"><button class="heart" onclick="toggle(${i})">${fav.includes(i)?'♥':'♡'}</button></div><h3>${P[i][0]}</h3><div class="price">${M(P[i][1])}</div><button class="add" onclick="detail(${i})">Ko‘rish</button></article>`).join('')}</div>`}
+function render(){
+const N=[['home','⌂','Bosh'],['catalog','⌕','Katalog'],['fav','♡','Sevimli'],['cart','▢','Savat'],['profile','○','Profil']];
+E('nav').style.gridTemplateColumns='repeat(5,1fr)';E('nav').innerHTML=N.map(n=>`<button class="${page===n[0]?'active':''}" onclick="show('${n[0]}')"><span>${n[1]}</span>${n[2]}</button>`).join('');
+if(page==='home')E('view').innerHTML=`<div class="hero"><div class="heroText"><div class="eyebrow">Yangi kolleksiya</div><h1>Uslubingizni toping</h1><button class="pill" onclick="show('catalog')">Katalog</button></div></div><div class="promo">Demo — haqiqiy buyurtma va to‘lov yo‘q</div><h2>Ommabop</h2>${cards([0,1,2,3])}`;
+else if(page==='catalog'){E('view').innerHTML=`<h2>Katalog</h2><input id="q" class="search" placeholder="Qidirish" oninput="filter()"><div class="chips">${C.map((c,i)=>`<button class="chip ${category===i?'active':''}" onclick="category=${i};render()">${c}</button>`).join('')}</div><br><div id="results"></div>`;filter()}
+else if(page==='fav')E('view').innerHTML=`<h2>Sevimlilar</h2>${fav.length?cards(fav):'<div class="empty">Hali sevimli mahsulot yo‘q</div>'}`;
+else if(page==='cart')E('view').innerHTML=`<h2>Savat</h2>${bag.map((b,j)=>`<div class="cartRow"><div class="grow">${P[b.i][0]} · ${b.size}<br>${M(P[b.i][1])}</div><button class="link" onclick="rmItem(${j})">Olib tashlash</button></div>`).join('')||'<p>Savat bo‘sh</p>'}<div class="total">Jami: ${M(bag.reduce((s,b)=>s+P[b.i][1],0))}</div><button class="primary" onclick="alert('Demo: buyurtma yuborilmaydi')">Buyurtma berish</button>`;
+else if(page==='profile')E('view').innerHTML='<h2>Profil</h2><p>Bu mahalliy demo. Telegram bilan ulanmagan, buyurtma va to‘lov ishlamaydi.</p>';
+}
+function filter(){let a=P.map((p,i)=>i).filter(i=>(!category||P[i][2]===C[category])&&P[i][0].toLowerCase().includes(E('q').value.toLowerCase()));E('results').innerHTML=a.length?cards(a):'<div class="empty">Mahsulot topilmadi</div>'}
+function toggle(i){fav=fav.includes(i)?fav.filter(x=>x!==i):[...fav,i];save();render()}
+function detail(i){selected=i;E('sheet').innerHTML=`<button class="icon" onclick="E('modal').classList.remove('open')">×</button><img src="${I(i)}" alt="${P[i][0]}"><h2>${P[i][0]}</h2><p>${M(P[i][1])}</p>`;
+E('sheet').innerHTML+=`<label>O‘lcham<select id="sz" class="search"><option>S</option><option selected>M</option><option>L</option><option>XL</option></select></label><button class="primary" onclick="addItem()">Savatga qo‘shish</button>`;E('modal').classList.add('open')}
+function addItem(){bag.push({i:selected,size:E('sz').value});save();E('modal').classList.remove('open');show('cart')}
+function rmItem(j){bag.splice(j,1);save();render()}
+render();
+</script>
+</body>
+</html>
